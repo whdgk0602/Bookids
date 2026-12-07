@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import type { StoredStoryGrammar } from "@/lib/report/story-grammar";
 import type { SessionLog } from "@/lib/story/session-log";
 import type { Scene } from "@/lib/story/types";
 import { fileStore } from "./file-store";
@@ -92,6 +93,24 @@ export async function readBookFile(id: string, name: string): Promise<{ bytes: B
   } catch {
     return null;
   }
+}
+
+// 그림책에서 계산한 분석 결과 (이야기 구조 등). 공유 링크나 파일 경로로는 나가지 않고 서버에서만 읽는다
+export type BookAnalysis = { storyGrammar?: StoredStoryGrammar };
+
+export async function getBookAnalysis(id: string): Promise<BookAnalysis> {
+  if (!ID_PATTERN.test(id)) return {};
+  try {
+    const bytes = await fileStore().read(id, "analysis.json");
+    return bytes ? (JSON.parse(bytes.toString("utf8")) as BookAnalysis) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveBookAnalysis(id: string, analysis: BookAnalysis): Promise<void> {
+  if (!ID_PATTERN.test(id)) throw new Error("잘못된 그림책 ID");
+  await fileStore().write(id, "analysis.json", Buffer.from(JSON.stringify(analysis, null, 2)), "application/json");
 }
 
 // 저장된 그림책 목록 (최신순). 개발용 기록 화면에서 쓴다

@@ -75,4 +75,30 @@ describe("buildChildReport", () => {
     const r = buildChildReport(null, [book("a", "2026-11-01", [turn("응 곰"), turn("응 곰 그리고")])]);
     expect(r.frequentWords).toEqual([{ word: "곰", count: 2 }]);
   });
+
+  it("혼자 답한 비율 = 열린 질문 대답 ÷ 단계 있는 질문 대답", () => {
+    const r = buildChildReport(null, [
+      book("a", "2026-11-01", [turn("곰", { stage: null }), turn("숲", { stage: "open" }), turn("꿀", { stage: "open" }), turn("기뻐", { stage: "narrowed" }), turn("", { stage: "choice" })]),
+    ]);
+    expect(r.books[0].independence).toBeCloseTo(2 / 3);
+    expect(r.totals.independence).toBeCloseTo(2 / 3);
+  });
+
+  it("어휘 다양도는 같은 크기(50어절) 구간이 찰 때마다 하나씩 센다", () => {
+    const ten = "곰 토끼 숲 꿀 곰 토끼 숲 꿀 곰 토끼"; // 10어절, 서로 다른 말 4개
+    const r = buildChildReport(null, [
+      book("a", "2026-11-01", [turn(ten), turn(ten), turn(ten)]),
+      book("b", "2026-11-02", [turn(ten), turn(ten), turn("하늘 바다 별")]),
+    ]);
+    expect(r.vocabulary.windows).toHaveLength(1);
+    expect(r.vocabulary.windows[0]).toMatchObject({ index: 1, ndw: 4, endBookId: "b" });
+    expect(r.vocabulary.leftover).toBe(3);
+  });
+
+  it("이야기 구조 분석 결과가 있으면 요소 수를 점수로", () => {
+    const found = { character: ["곰"], setting: [], initiating: ["꿀이 없어졌어"], internal: [], attempt: [], consequence: [] };
+    const r = buildChildReport(null, [{ ...book("a", "2026-11-01", [turn("곰")]), storyGrammar: found }, book("b", "2026-11-02", [turn("곰")])]);
+    expect(r.books[0].story?.score).toBe(2);
+    expect(r.books[1].story).toBeNull();
+  });
 });

@@ -8,7 +8,8 @@ import { getBook } from "@/lib/storage/books";
 import PrintButton from "./print-button";
 
 // 그림책 내려받기: 표지와 페이지를 A4 가로 한 장씩 배치한 인쇄용 화면.
-// 브라우저 인쇄의 "PDF로 저장"으로 그림책 PDF를 만든다 (한글 글꼴이 그대로 들어간다)
+// 브라우저 인쇄의 "PDF로 저장"으로 그림책 PDF를 만든다 (한글 글꼴이 그대로 들어간다).
+// 그림은 지연 로딩하지 않는다: 화면 아래쪽 그림이 아직 안 불러온 채로 인쇄되지 않게
 export const metadata: Metadata = { title: "그림책 내려받기", robots: { index: false, follow: false } };
 
 export default function PrintPage({ params }: PageProps<"/book/[id]/print">) {
@@ -42,7 +43,7 @@ async function PrintBook({ params }: Pick<PageProps<"/book/[id]/print">, "params
       <Sheet>
         {coverSrc && (
           <div className="relative min-h-0 w-full flex-1">
-            <Image src={coverSrc} alt="" fill unoptimized className="object-contain" />
+            <Image src={coverSrc} alt="" fill unoptimized loading="eager" className="object-contain" />
           </div>
         )}
         <h1 className="text-5xl font-bold">{book.title}</h1>
@@ -54,7 +55,7 @@ async function PrintBook({ params }: Pick<PageProps<"/book/[id]/print">, "params
       {book.pages.map((p, i) => (
         <Sheet key={i}>
           <div className="relative min-h-0 w-full flex-1">
-            {p.image ? <Image src={file(p.image)} alt="" fill unoptimized className="object-contain" /> : <SceneArt scene={p.scene} />}
+            {p.image ? <Image src={file(p.image)} alt="" fill unoptimized loading="eager" className="object-contain" /> : <SceneArt scene={p.scene} />}
           </div>
           <p className="text-4xl leading-snug">{p.text}</p>
           <p className="text-lg text-zinc-400">{i + 1}</p>

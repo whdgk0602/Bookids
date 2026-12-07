@@ -106,7 +106,10 @@ export default function TrendChart({ label, points, max, unit, ticks, empty }: P
         </svg>
         {active && hover !== null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-max max-w-[14rem] -translate-x-1/2 rounded-lg bg-zinc-800 px-3 py-2 text-xs text-white shadow"
+            className={`pointer-events-none absolute top-0 z-10 w-max max-w-[14rem] rounded-lg bg-zinc-800 px-3 py-2 text-xs text-white shadow ${
+              // 양 끝 점에서는 말풍선이 차트 밖으로 잘리지 않게 안쪽으로 붙인다
+              xAt(hover) / W < 0.3 ? "" : xAt(hover) / W > 0.7 ? "-translate-x-full" : "-translate-x-1/2"
+            }`}
             style={{ left: `${(xAt(hover) / W) * 100}%` }}
           >
             <p className="font-medium">{active.title}</p>
